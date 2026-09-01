@@ -1,0 +1,16 @@
+{
+  "name": "habit-shaper-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "pnpm --filter habit-shaper dev",
+    "dev:backend": "pnpm --filter habit-shaper-backend dev",
+    "build:frontend": "pnpm --filter habit-shaper build",
+    "build:backend": "pnpm --filter habit-shaper-backend build",
+    "lint:frontend": "pnpm --filter habit-shaper lint",
+    "type-check:frontend": "pnpm --filter habit-shaper type-check",
+    "type-check:backend": "pnpm --filter habit-shaper-backend type-check",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}
