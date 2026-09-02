@@ -1,17 +1,17 @@
 import { useState } from "react";
-import { Header } from "@/components/features/header";
-import { HabitCardBuild } from "@/components/features/habits/habit-card-build";
-import { HabitCardBreak } from "@/components/features/habits/habit-card-break";
-import { HabitModal } from "@/components/features/habits/habit-modal";
-import { RelapseModal } from "@/components/features/habits/relapse-modal";
-import { GoalCard } from "@/components/features/goals/goal-card";
-import { GoalModal } from "@/components/features/goals/goal-modal";
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
-import { useHabits } from "@/hooks/use-habits";
-import { useGoals } from "@/hooks/use-goals";
+import {
+  Header,
+  HabitCardBuild,
+  HabitCardBreak,
+  HabitModal,
+  RelapseModal,
+  GoalCard,
+  GoalModal,
+} from "@/components/features";
+import { Button, Loader } from "@/components/ui";
+import { useHabits, useGoals } from "@/hooks";
 import { Plus, Flame, Shield, Sparkles, Target, Award } from "lucide-react";
-import type { Habit, HabitType, Goal, CreateGoalInput, UpdateGoalInput } from "@/types/api";
+import type { Habit, HabitType, Goal, CreateGoalInput, UpdateGoalInput } from "@/types";
 
 export default function HomePage() {
   const {

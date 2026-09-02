@@ -8,13 +8,6 @@ export type ApiRequestOptions = Omit<RequestInit, "body"> & {
   query?: Record<string, QueryValue>;
 };
 
-export type AppStatusResponse = {
-  status: string;
-  service?: string;
-  framework?: string;
-  timestamp?: string;
-};
-
 export interface User {
   id: number;
   email: string;

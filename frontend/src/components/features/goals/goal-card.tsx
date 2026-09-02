@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Flame, Shield, MoreVertical, Trash2, Edit3, Target, CheckCircle2, Calendar } from "lucide-react";
-import type { Goal } from "@/types/api";
+import type { Goal } from "@/types";
 
 interface GoalCardProps {
   goal: Goal;

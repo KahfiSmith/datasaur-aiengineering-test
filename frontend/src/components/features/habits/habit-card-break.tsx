@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 import { Shield, AlertTriangle, MoreVertical, Trash2, Edit3, CheckCircle2, Target } from "lucide-react";
-import type { Habit } from "@/types/api";
+import type { Habit } from "@/types";
 
 interface HabitCardBreakProps {
   habit: Habit;

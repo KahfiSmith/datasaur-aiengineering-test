@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
+import { Button, Loader } from "@/components/ui";
 import { X, Target, ChevronDown, Calendar } from "lucide-react";
-import type { Goal, Habit, CreateGoalInput, UpdateGoalInput } from "@/types/api";
+import type { Goal, Habit, CreateGoalInput, UpdateGoalInput } from "@/types";
 
 interface GoalModalProps {
   isOpen: boolean;

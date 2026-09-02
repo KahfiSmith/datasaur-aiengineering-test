@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { apiClient } from "@/lib/api/client";
-import { apiEndpoints } from "@/lib/api/endpoints";
+import { apiClient, API_ENDPOINTS } from "@/lib/api";
 import { AuthContext } from "@/context/auth-context-def";
-import type { User, AuthResponse } from "@/types/api";
+import type { User, AuthResponse } from "@/types";
 
 const TOKEN_KEY = "habit_shaper_token";
 
@@ -21,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        const res = await apiClient<{ user: User }>(apiEndpoints.auth.me);
+        const res = await apiClient<{ user: User }>(API_ENDPOINTS.AUTH.ME);
         setUser(res.user);
       } catch {
         localStorage.removeItem(TOKEN_KEY);
@@ -36,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   const login = async (email: string, password: string) => {
-    const res = await apiClient<AuthResponse>(apiEndpoints.auth.login, {
+    const res = await apiClient<AuthResponse>(API_ENDPOINTS.AUTH.LOGIN, {
       method: "POST",
       body: { email, password },
     });
@@ -47,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const register = async (email: string, password: string) => {
-    const res = await apiClient<AuthResponse>(apiEndpoints.auth.register, {
+    const res = await apiClient<AuthResponse>(API_ENDPOINTS.AUTH.REGISTER, {
       method: "POST",
       body: { email, password },
     });

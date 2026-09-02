@@ -1,22 +1,21 @@
-export const apiEndpoints = {
-  appStatus: "/api/status",
-  auth: {
-    register: "/api/auth/register",
-    login: "/api/auth/login",
-    me: "/api/auth/me",
+export const API_ENDPOINTS = {
+  AUTH: {
+    REGISTER: "/api/auth/register",
+    LOGIN: "/api/auth/login",
+    ME: "/api/auth/me",
   },
-  habits: {
-    list: "/api/habits",
-    create: "/api/habits",
-    update: (id: number) => `/api/habits/${id}`,
-    delete: (id: number) => `/api/habits/${id}`,
-    complete: (id: number) => `/api/habits/${id}/complete`,
-    relapse: (id: number) => `/api/habits/${id}/relapse`,
+  HABITS: {
+    LIST: "/api/habits",
+    CREATE: "/api/habits",
+    UPDATE: (id: number) => `/api/habits/${id}`,
+    DELETE: (id: number) => `/api/habits/${id}`,
+    COMPLETE: (id: number) => `/api/habits/${id}/complete`,
+    RELAPSE: (id: number) => `/api/habits/${id}/relapse`,
   },
-  goals: {
-    list: "/api/goals",
-    create: "/api/goals",
-    update: (id: number) => `/api/goals/${id}`,
-    delete: (id: number) => `/api/goals/${id}`,
+  GOALS: {
+    LIST: "/api/goals",
+    CREATE: "/api/goals",
+    UPDATE: (id: number) => `/api/goals/${id}`,
+    DELETE: (id: number) => `/api/goals/${id}`,
   },
 } as const;

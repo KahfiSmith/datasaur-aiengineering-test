@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
+import { Button, Loader } from "@/components/ui";
 import { X, Flame, Shield } from "lucide-react";
-import type { Habit, HabitType } from "@/types/api";
+import type { Habit, HabitType } from "@/types";
 
 interface HabitModalProps {
   isOpen: boolean;

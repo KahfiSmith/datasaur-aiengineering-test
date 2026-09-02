@@ -1,6 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
-import { useAuth } from "@/hooks/use-auth";
+import { Button, Loader } from "@/components/ui";
+import { useAuth } from "@/hooks";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 

@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
+import { Button, Loader } from "@/components/ui";
 import { Check, Flame, MoreVertical, Trash2, Edit3, Calendar, Target } from "lucide-react";
-import type { Habit } from "@/types/api";
+import type { Habit } from "@/types";
 
 interface HabitCardBuildProps {
   habit: Habit;

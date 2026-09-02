@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api/client";
-import { apiEndpoints } from "@/lib/api/endpoints";
-import type { Goal, CreateGoalInput, UpdateGoalInput } from "@/types/api";
+import { apiClient, API_ENDPOINTS } from "@/lib/api";
+import type { Goal, CreateGoalInput, UpdateGoalInput } from "@/types";
 
 const GOALS_QUERY_KEY = ["goals"];
 
@@ -10,12 +9,12 @@ export function useGoals() {
 
   const goalsQuery = useQuery({
     queryKey: GOALS_QUERY_KEY,
-    queryFn: () => apiClient<Goal[]>(apiEndpoints.goals.list),
+    queryFn: () => apiClient<Goal[]>(API_ENDPOINTS.GOALS.LIST),
   });
 
   const createMutation = useMutation({
     mutationFn: (input: CreateGoalInput) =>
-      apiClient<Goal>(apiEndpoints.goals.create, {
+      apiClient<Goal>(API_ENDPOINTS.GOALS.CREATE, {
         method: "POST",
         body: input,
       }),
@@ -26,7 +25,7 @@ export function useGoals() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, ...input }: { id: number } & UpdateGoalInput) =>
-      apiClient(apiEndpoints.goals.update(id), {
+      apiClient(API_ENDPOINTS.GOALS.UPDATE(id), {
         method: "PUT",
         body: input,
       }),
@@ -37,7 +36,7 @@ export function useGoals() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) =>
-      apiClient(apiEndpoints.goals.delete(id), {
+      apiClient(API_ENDPOINTS.GOALS.DELETE(id), {
         method: "DELETE",
       }),
     onSuccess: () => {

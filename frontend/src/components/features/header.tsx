@@ -1,5 +1,5 @@
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks";
+import { Button } from "@/components/ui";
 import { Flame, LogOut, User as UserIcon } from "lucide-react";
 
 export function Header() {
