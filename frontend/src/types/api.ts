@@ -1,6 +1,6 @@
 export type QueryValue = string | number | boolean | null | undefined;
 
-export type ApiRequestBody = BodyInit | Record<string, unknown> | null;
+export type ApiRequestBody = BodyInit | Record<string, unknown> | object | null;
 
 export type ApiRequestOptions = Omit<RequestInit, "body"> & {
   baseUrl?: string;
