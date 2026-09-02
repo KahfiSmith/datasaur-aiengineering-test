@@ -18,21 +18,6 @@ export class HabitLogRepository {
     return rows as HabitLog[];
   }
 
-  async findByHabitId(habitId: number, userId: number): Promise<HabitLog[]> {
-    const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT id, habit_id, user_id, 
-              DATE_FORMAT(date, '%Y-%m-%d') as date, 
-              status, notes,
-              DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_at
-       FROM habit_logs 
-       WHERE habit_id = ? AND user_id = ? 
-       ORDER BY date DESC`,
-      [habitId, userId]
-    );
-
-    return rows as HabitLog[];
-  }
-
   async upsertLog(
     habitId: number,
     userId: number,
@@ -45,13 +30,6 @@ export class HabitLogRepository {
        VALUES (?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE status = VALUES(status), notes = VALUES(notes)`,
       [habitId, userId, date, status, notes || null]
-    );
-  }
-
-  async deleteLog(habitId: number, userId: number, date: string): Promise<void> {
-    await pool.query(
-      "DELETE FROM habit_logs WHERE habit_id = ? AND user_id = ? AND date = ?",
-      [habitId, userId, date]
     );
   }
 }

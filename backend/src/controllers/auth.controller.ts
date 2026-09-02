@@ -8,8 +8,13 @@ export async function handleRegister(request: FastifyRequest, reply: FastifyRepl
     return reply.status(400).send({ message: "Email and password are required" });
   }
 
-  if (password.length < 6) {
-    return reply.status(400).send({ message: "Password must be at least 6 characters" });
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email.trim())) {
+    return reply.status(400).send({ message: "Invalid email address format" });
+  }
+
+  if (password.length < 8) {
+    return reply.status(400).send({ message: "Password must be at least 8 characters" });
   }
 
   try {

@@ -106,11 +106,10 @@ async function seedInitialData(): Promise<void> {
   );
   const smokingId = smokingResult.insertId;
 
-  const [doomscrollingResult]: any = await pool.query(
+  await pool.query(
     "INSERT INTO habits (user_id, title, type, description) VALUES (?, 'No Doomscrolling', 'break', 'No social media after 10 PM')",
     [userId]
   );
-  const doomscrollingId = doomscrollingResult.insertId;
 
   for (let i = 0; i <= 4; i++) {
     await pool.query(
