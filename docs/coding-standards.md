@@ -33,7 +33,7 @@ Define practical rules that keep the boilerplate consistent, readable, and easy 
 - Keep components small and composable.
 - Extract heavy logic from JSX into helpers/hooks.
 - Add effect cleanup where required.
-- For forms, prefer `react-hook-form` over ad hoc local-state form wiring.
+- For forms, manage local state directly to keep dependencies lean and bundle size small.
 
 ## Large Component Threshold Guidance
 Treat decomposition as required when one or more apply:

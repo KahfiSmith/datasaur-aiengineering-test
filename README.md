@@ -23,22 +23,15 @@
 
 ## Quick Start (Docker Compose)
 
-Per the submission requirements, the entire application stack can be launched using Docker and Docker Compose with zero local database or toolchain installation:
+The entire application stack can be launched with a single command with zero manual configuration or environment setup:
 
 ```bash
-# 1. Clone repository
-git clone <repository-url>
-cd datasaur-aiengineering-test
-
-# 2. Copy environment configuration
-cp .env.example .env.local
-
-# 3. Start all services (Frontend, Backend, MySQL)
-docker compose up --build
+docker compose up -d
 ```
 
-- **Frontend:** `http://localhost:5173` (or `http://localhost:80` in production container)
-- **Backend API:** `http://localhost:3000`
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:3000/api/status`
+- **Demo Account:** `demo@example.com` / `password123` (or click *"Quick fill demo account"* on the login page)
 - **Database Bootstrap:** MySQL database schema migrations and seed data run automatically upon first boot.
 
 ---

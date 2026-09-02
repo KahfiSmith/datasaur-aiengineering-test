@@ -51,7 +51,7 @@ Documentation sync requirements:
 ## Dependency Rules
 - Reuse existing dependencies first.
 - Add new dependencies only when necessary and documented.
-- Default form stack: `react-hook-form` for form state and `zod` for schema validation.
+- Prefer lightweight React state for form management to keep bundle size minimal.
 - Prefer existing utilities/components before introducing new abstractions.
 - Do not add placeholder top-level directories unless they have real code behind them.
 

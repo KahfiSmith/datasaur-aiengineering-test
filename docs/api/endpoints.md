@@ -2,38 +2,32 @@
 
 ## Overview
 
-This document specifies the HTTP endpoints, request contracts, and response shapes designed for the Habit Shaper frontend and its companion Node.js + TypeScript backend.
+This document specifies the HTTP endpoints, request contracts, and response shapes implemented for the Habit Shaper frontend and its companion Fastify + TypeScript + MySQL backend.
 
 ## Endpoint Dictionary (`src/lib/api/endpoints.ts`)
 
-Endpoint paths are centralized in `apiEndpoints` as a `const` dictionary:
+Endpoint paths are centralized in `API_ENDPOINTS` as a `const` dictionary:
 
 ```ts
-export const apiEndpoints = {
-  // System
-  appStatus: "/api/status",
-
-  // Authentication
-  auth: {
-    register: "/api/auth/register",
-    login: "/api/auth/login",
-    me: "/api/auth/me",
+export const API_ENDPOINTS = {
+  AUTH: {
+    REGISTER: "/api/auth/register",
+    LOGIN: "/api/auth/login",
+    ME: "/api/auth/me",
   },
-
-  // Habits
-  habits: {
-    list: "/api/habits",
-    create: "/api/habits",
-    byId: (id: string | number) => `/api/habits/${id}`,
-    complete: (id: string | number) => `/api/habits/${id}/complete`,
-    relapse: (id: string | number) => `/api/habits/${id}/relapse`,
+  HABITS: {
+    LIST: "/api/habits",
+    CREATE: "/api/habits",
+    UPDATE: (id: number) => `/api/habits/${id}`,
+    DELETE: (id: number) => `/api/habits/${id}`,
+    COMPLETE: (id: number) => `/api/habits/${id}/complete`,
+    RELAPSE: (id: number) => `/api/habits/${id}/relapse`,
   },
-
-  // Goals
-  goals: {
-    list: "/api/goals",
-    create: "/api/goals",
-    byId: (id: string | number) => `/api/goals/${id}`,
+  GOALS: {
+    LIST: "/api/goals",
+    CREATE: "/api/goals",
+    UPDATE: (id: number) => `/api/goals/${id}`,
+    DELETE: (id: number) => `/api/goals/${id}`,
   },
 } as const;
 ```
@@ -43,12 +37,12 @@ export const apiEndpoints = {
 ## 1. Authentication Endpoints
 
 ### `POST /api/auth/register`
-Registers a new user with email and password (no email verification required).
+Registers a new user with email and password (minimum 8 characters).
 - **Body:**
   ```json
   {
     "email": "user@example.com",
-    "password": "securepassword123"
+    "password": "password123"
   }
   ```
 - **Response (`201 Created`):**
@@ -56,19 +50,19 @@ Registers a new user with email and password (no email verification required).
   {
     "token": "jwt_token_string",
     "user": {
-      "id": "1",
+      "id": 1,
       "email": "user@example.com"
     }
   }
   ```
 
 ### `POST /api/auth/login`
-Authenticates an existing user with email and password.
+Authenticates an existing user.
 - **Body:**
   ```json
   {
     "email": "user@example.com",
-    "password": "securepassword123"
+    "password": "password123"
   }
   ```
 - **Response (`200 OK`):**
@@ -76,7 +70,20 @@ Authenticates an existing user with email and password.
   {
     "token": "jwt_token_string",
     "user": {
-      "id": "1",
+      "id": 1,
+      "email": "user@example.com"
+    }
+  }
+  ```
+
+### `GET /api/auth/me`
+Fetches the currently authenticated user based on Bearer token.
+- **Headers:** `Authorization: Bearer <token>`
+- **Response (`200 OK`):**
+  ```json
+  {
+    "user": {
+      "id": 1,
       "email": "user@example.com"
     }
   }
@@ -87,27 +94,30 @@ Authenticates an existing user with email and password.
 ## 2. Habit Management Endpoints
 
 ### `GET /api/habits`
-Returns all habits for the authenticated user, including current streak and weekly completion rate metrics.
+Returns all habits for the authenticated user, complete with real-time calculated streak metrics.
 - **Response (`200 OK`):**
   ```json
   [
     {
       "id": 1,
+      "user_id": 1,
       "title": "Daily Meditation",
       "type": "build",
       "description": "15 minutes mindfulness",
       "currentStreak": 5,
-      "weeklyCompletionRate": 85.7,
-      "daysMissedThisWeek": 1,
+      "weeklyCompletionRate": 71,
+      "daysMissedThisWeek": 2,
       "completedToday": true
     },
     {
       "id": 2,
-      "title": "No Doomscrolling",
+      "user_id": 1,
+      "title": "No Smoking",
       "type": "break",
-      "description": "Avoid phone before sleep",
-      "cleanStreak": 12,
-      "completedToday": true
+      "description": "Stay smoke free",
+      "currentStreak": 14,
+      "cleanStreak": 14,
+      "relapsedToday": false
     }
   ]
   ```
@@ -123,45 +133,48 @@ Creates a new habit to build or break.
   }
   ```
 
+### `PUT /api/habits/:id`
+Updates habit title or description.
+
+### `DELETE /api/habits/:id`
+Removes a habit and cascading logs/goals.
+
 ### `POST /api/habits/:id/complete`
-Marks a build habit as completed for a given date.
-- **Body:**
-  ```json
-  {
-    "date": "2026-09-01"
-  }
-  ```
-- **Response (`200 OK`):** Updated streak and completion status.
+Marks a build habit as completed for today (or a specified date).
+- **Body:** `{ "date": "2026-09-02" }` (optional, defaults to current date)
+- **Response (`200 OK`):** `{ "date": "2026-09-02" }`
 
 ### `POST /api/habits/:id/relapse`
-Records a relapse for a break habit, resetting the clean streak.
+Records a relapse for a break habit, immediately resetting clean streak to 0.
 - **Body:**
   ```json
   {
-    "date": "2026-09-01",
-    "notes": "Late night social media"
+    "date": "2026-09-02",
+    "notes": "Stress-induced craving"
   }
   ```
-- **Response (`200 OK`):** Resets `cleanStreak` to 0.
+- **Response (`200 OK`):** `{ "date": "2026-09-02" }`
 
 ---
 
 ## 3. Goal Management Endpoints
 
 ### `GET /api/goals`
-Retrieves all goals linked to habits.
+Retrieves all goals with joined habit details and current streak progress.
 - **Response (`200 OK`):**
   ```json
   [
     {
       "id": 1,
-      "title": "30 Days Smoke Free",
-      "habitId": 2,
-      "habitTitle": "No Smoking",
-      "habitType": "break",
-      "targetStreak": 30,
-      "currentStreak": 14,
-      "status": "active"
+      "user_id": 1,
+      "habit_id": 1,
+      "title": "Reach 21-Day Meditation Streak",
+      "target_streak": 21,
+      "end_date": "2026-09-23",
+      "status": "active",
+      "habit_title": "Daily Meditation",
+      "habit_type": "build",
+      "current_streak": 5
     }
   ]
   ```
@@ -172,8 +185,9 @@ Creates a goal linked to a habit.
   ```json
   {
     "habitId": 1,
-    "title": "Reach 21-day meditation streak",
-    "targetStreak": 21
+    "title": "Reach 21-Day Meditation Streak",
+    "targetStreak": 21,
+    "endDate": "2026-09-23"
   }
   ```
 
@@ -185,13 +199,14 @@ Updates or removes a goal.
 ## 4. System Health Endpoint
 
 ### `GET /api/status`
-Healthcheck endpoint verifying backend and database connectivity.
+Health check endpoint verifying backend and database connectivity.
 - **Response (`200 OK`):**
   ```json
   {
     "status": "ok",
-    "timestamp": "2026-09-01T10:00:00.000Z",
-    "version": "1.0.0",
+    "timestamp": "2026-09-02T12:00:00.000Z",
+    "service": "habit-shaper-backend",
+    "framework": "fastify",
     "services": {
       "database": "connected"
     }

@@ -2,50 +2,51 @@
 
 ## Purpose
 
-Provide a comprehensive directory of business features, user flows, and route-level UI surfaces implemented in this application.
+Provide a comprehensive directory of business features, user flows, and route-level UI surfaces implemented in Habit Shaper.
 
 ## Application: Habit Shaper
 
-Habit Shaper is a lightweight web application that helps users build positive habits and break negative ones through daily tracking and streak management.
-
-### Target Features (Habit Shaper Specification)
-
-Per the coding test requirements, the core features to be implemented are:
-
-1. **Habit Building:**
-   - Create habits to build (e.g. meditate, exercise, read, learn Mandarin).
-   - Mark habits as completed for each day.
-   - Track completion streaks (consecutive days of completion).
-   - Track weekly completion rate (number of days missed per week).
-2. **Habit Breaking:**
-   - Create habits to break (e.g. smoking, junk food, doomscrolling).
-   - Track clean streaks (consecutive days without the habit: day 1, day 2, day 3, ...).
-   - Reset streak when the user relapses.
-3. **Goal Management:**
-   - Add, edit, and remove goals.
-   - Link each goal to a habit (either "build" or "break" type).
-4. **Authentication:**
-   - User registration and login via email and password (no email verification required).
+Habit Shaper is a web application that helps users build positive habits and break negative ones through daily tracking, streak calculations, and goal management.
 
 ### Implemented Feature Modules
 
-- *None yet* — boilerplate starter hero has been removed; clean foundation ready for Habit Shaper implementation.
+1. **Authentication (`src/pages/login.tsx`, `src/pages/register.tsx`, `src/context/auth-provider.tsx`):**
+   - User registration and login via email and password (minimum 8 characters).
+   - JWT token storage in `localStorage` with automatic re-hydration on application boot.
+   - Route protection guard via `<ProtectedRoute />` redirecting unauthenticated users to `/login`.
+   - Header with user profile display and Sign Out button.
+
+2. **Habit Building (`src/components/features/habits/habit-card-build.tsx`, `habit-modal.tsx`):**
+   - Create positive habits (e.g. Meditate, Exercise, Read).
+   - Daily completion check action (increments consecutive streak and recalculates metrics).
+   - Real-time weekly completion rate percentage and days missed this week.
+   - Edit and delete habit capabilities.
+
+3. **Habit Breaking (`src/components/features/habits/habit-card-break.tsx`, `relapse-modal.tsx`):**
+   - Create negative habits to eliminate (e.g. Smoking, Doomscrolling, Junk Food).
+   - Clean streak counter tracking consecutive days free from the habit (Day 1, Day 2, ...).
+   - Log Relapse modal allowing optional trigger notes and immediately resetting clean streak to 0.
+   - Daily lock state: once a relapse is logged today, button shows "Relapse logged today" to prevent duplicates.
+
+4. **Goal Management (`src/components/features/goals/goal-card.tsx`, `goal-modal.tsx`):**
+   - Create, edit, and delete goals directly linked to build or break habits.
+   - Target streak setting (e.g. 7, 21, 30, 60, 90 days).
+   - Auto-calculated deadline projection (Target Date = Today + Target Streak).
+   - Real-time progress bar tracking `current_streak / target_streak`.
+   - Goal achieved celebration badge when streak reaches target.
+   - Quick "Set Goal" action accessible from habit card dropdowns and dashboard toolbar.
+
+---
 
 ## Route Coverage Map
 
 Every active route registered in `src/app/routes.tsx` is documented here:
 
-| Route Path | Page Component | Feature Component | Description |
-|---|---|---|---|
-| `/` | `src/pages/index.tsx` | N/A | Entry landing / dashboard placeholder for Habit Shaper |
-| `*` | `src/pages/not-found.tsx` | N/A | Catch-all 404 error page for unmatched URLs |
-| *(Suspense)* | `src/pages/loading.tsx` | `src/components/ui/loader.tsx` | Full-page loading spinner displayed during dynamic chunk import |
-| *(Error)* | `src/pages/error.tsx` | `src/components/ui/button.tsx` | Crash fallback page displayed when an uncaught React render error occurs |
-
-## Adding a New Feature Document
-
-When creating a new feature:
-1. Copy `docs/features/_TEMPLATE.md` to `docs/features/<feature-name>.md`.
-2. Document the concrete objective, constraints, core user flow, and implementation file mapping.
-3. Link the new feature document in the list above.
-4. Feature documents must describe only implemented behavior; planned features belong in `docs/product/roadmap.md`.
+| Route Path | Page Component | Protected? | Feature Components | Description |
+|---|---|---|---|---|
+| `/` | `src/pages/index.tsx` | Yes (Auth Guard) | `Header`, `HabitCardBuild`, `HabitCardBreak`, `GoalCard`, `HabitModal`, `RelapseModal`, `GoalModal` | Main dashboard for managing habits and goals |
+| `/login` | `src/pages/login.tsx` | No (Public) | `Button`, `Loader` | Email and password sign-in form |
+| `/register` | `src/pages/register.tsx` | No (Public) | `Button`, `Loader` | New account registration form |
+| `*` | `src/pages/not-found.tsx` | No (Public) | `Button` | Catch-all 404 error page |
+| *(Suspense)* | `src/pages/loading.tsx` | N/A | `Loader` | Full-page loading spinner during code splitting |
+| *(Error)* | `src/pages/error.tsx` | N/A | `Button` | Fallback page caught by `ErrorBoundary` |
