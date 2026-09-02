@@ -14,7 +14,7 @@
 
 ## Technical Specifications & Stack
 
-- **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS v4, React Router v7, TanStack Query v5, React Hook Form, Zod, and Lucide React.
+- **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS v4, React Router v7, TanStack Query v5, and Lucide React.
 - **Backend:** Node.js with TypeScript.
 - **Database:** MySQL.
 - **Containerization:** Multi-container orchestration via `compose.yml` runnable with a single command.
