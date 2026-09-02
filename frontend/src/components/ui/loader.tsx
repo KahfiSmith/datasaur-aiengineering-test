@@ -3,24 +3,36 @@ import { cn } from "@/lib/utils";
 
 type LoaderProps = {
   label?: string;
+  size?: "sm" | "md" | "lg";
   className?: string;
   iconClassName?: string;
 };
 
+const sizeMap = {
+  sm: "h-4 w-4",
+  md: "h-8 w-8",
+  lg: "h-10 w-10",
+};
+
 export function Loader({
-  label = "Loading...",
+  label,
+  size = "md",
   className,
   iconClassName,
 }: LoaderProps) {
+  const defaultLabel = label !== undefined ? label : size === "sm" ? undefined : "Loading...";
+
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-3", className)}>
+    <div className={cn("flex flex-col items-center justify-center gap-2", className)}>
       <Loader2
-        className={cn("h-10 w-10 animate-spin text-slate-700", iconClassName)}
+        className={cn("animate-spin text-amber-500", sizeMap[size], iconClassName)}
         aria-hidden="true"
       />
-      <p className="text-sm text-slate-600" role="status" aria-live="polite">
-        {label}
-      </p>
+      {defaultLabel && (
+        <p className="text-sm text-zinc-500 dark:text-zinc-400" role="status" aria-live="polite">
+          {defaultLabel}
+        </p>
+      )}
     </div>
   );
 }

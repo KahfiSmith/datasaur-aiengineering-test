@@ -66,6 +66,11 @@ export async function apiClient<TResponse>(
   { baseUrl, body, headers, query, ...init }: ApiRequestOptions = {},
 ): Promise<TResponse> {
   const requestHeaders = new Headers(headers);
+  const token = typeof window !== "undefined" ? localStorage.getItem("habit_shaper_token") : null;
+  if (token && !requestHeaders.has("Authorization")) {
+    requestHeaders.set("Authorization", `Bearer ${token}`);
+  }
+
   const requestInit: RequestInit = {
     ...init,
     headers: requestHeaders,
