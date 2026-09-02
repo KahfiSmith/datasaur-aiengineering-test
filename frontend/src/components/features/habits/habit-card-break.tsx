@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Shield, AlertTriangle, MoreVertical, Trash2, Edit3, CheckCircle2 } from "lucide-react";
+import { Shield, AlertTriangle, MoreVertical, Trash2, Edit3, CheckCircle2, Target } from "lucide-react";
 import type { Habit } from "@/types/api";
 
 interface HabitCardBreakProps {
@@ -8,9 +8,10 @@ interface HabitCardBreakProps {
   onOpenRelapse: (habit: Habit) => void;
   onEdit: (habit: Habit) => void;
   onDelete: (id: number) => Promise<void>;
+  onSetGoal?: (habit: Habit) => void;
 }
 
-export function HabitCardBreak({ habit, onOpenRelapse, onEdit, onDelete }: HabitCardBreakProps) {
+export function HabitCardBreak({ habit, onOpenRelapse, onEdit, onDelete, onSetGoal }: HabitCardBreakProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
@@ -54,6 +55,19 @@ export function HabitCardBreak({ habit, onOpenRelapse, onEdit, onDelete }: Habit
 
             {showMenu && (
               <div className="absolute right-0 mt-1 w-32 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg py-1 z-20 text-xs">
+                {onSetGoal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      onSetGoal(habit);
+                    }}
+                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:bg-zinc-100 dark:hover:bg-zinc-700/50"
+                  >
+                    <Target className="w-3.5 h-3.5" />
+                    <span>Set Goal</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

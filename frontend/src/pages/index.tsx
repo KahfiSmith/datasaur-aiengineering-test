@@ -4,16 +4,19 @@ import { HabitCardBuild } from "@/components/features/habits/habit-card-build";
 import { HabitCardBreak } from "@/components/features/habits/habit-card-break";
 import { HabitModal } from "@/components/features/habits/habit-modal";
 import { RelapseModal } from "@/components/features/habits/relapse-modal";
+import { GoalCard } from "@/components/features/goals/goal-card";
+import { GoalModal } from "@/components/features/goals/goal-modal";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
 import { useHabits } from "@/hooks/use-habits";
-import { Plus, Flame, Shield, Sparkles, Activity } from "lucide-react";
-import type { Habit, HabitType } from "@/types/api";
+import { useGoals } from "@/hooks/use-goals";
+import { Plus, Flame, Shield, Sparkles, Target, Award } from "lucide-react";
+import type { Habit, HabitType, Goal, CreateGoalInput, UpdateGoalInput } from "@/types/api";
 
 export default function HomePage() {
   const {
     habits,
-    isLoading,
+    isLoading: isHabitsLoading,
     createHabit,
     updateHabit,
     deleteHabit,
@@ -21,13 +24,28 @@ export default function HomePage() {
     relapseHabit,
   } = useHabits();
 
-  const [activeTab, setActiveTab] = useState<"all" | "build" | "break">("all");
+  const {
+    goals,
+    isLoading: isGoalsLoading,
+    createGoal,
+    updateGoal,
+    deleteGoal,
+  } = useGoals();
+
+  const [activeTab, setActiveTab] = useState<"all" | "build" | "break" | "goals">("all");
   const [isHabitModalOpen, setIsHabitModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [relapsingHabit, setRelapsingHabit] = useState<Habit | null>(null);
 
+  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [preselectedHabitId, setPreselectedHabitId] = useState<number | undefined>(undefined);
+
   const buildHabits = habits.filter((h) => h.type === "build");
   const breakHabits = habits.filter((h) => h.type === "break");
+  const achievedGoalsCount = goals.filter(
+    (g) => (g.current_streak ?? 0) >= g.target_streak || g.status === "achieved"
+  ).length;
 
   const displayedHabits =
     activeTab === "build"
@@ -36,13 +54,13 @@ export default function HomePage() {
       ? breakHabits
       : habits;
 
-  const handleOpenCreate = (type?: HabitType) => {
+  const handleOpenCreateHabit = (type?: HabitType) => {
     setEditingHabit(null);
     if (type) setActiveTab(type);
     setIsHabitModalOpen(true);
   };
 
-  const handleOpenEdit = (habit: Habit) => {
+  const handleOpenEditHabit = (habit: Habit) => {
     setEditingHabit(habit);
     setIsHabitModalOpen(true);
   };
@@ -67,11 +85,44 @@ export default function HomePage() {
     await relapseHabit({ id, notes });
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDeleteHabit = async (id: number) => {
     if (window.confirm("Are you sure you want to delete this habit?")) {
       await deleteHabit(id);
     }
   };
+
+  const handleOpenCreateGoal = (habitId?: number) => {
+    if (habits.length === 0) {
+      alert("Please create at least one habit first before setting a goal.");
+      return;
+    }
+    setEditingGoal(null);
+    setPreselectedHabitId(habitId);
+    setIsGoalModalOpen(true);
+  };
+
+  const handleOpenEditGoal = (goal: Goal) => {
+    setEditingGoal(goal);
+    setPreselectedHabitId(goal.habit_id);
+    setIsGoalModalOpen(true);
+  };
+
+  const handleSubmitGoal = async (data: CreateGoalInput | ({ id: number } & UpdateGoalInput)) => {
+    if ("id" in data) {
+      const { id, ...updateData } = data;
+      await updateGoal({ id, ...updateData });
+    } else {
+      await createGoal(data);
+    }
+  };
+
+  const handleDeleteGoal = async (id: number) => {
+    if (window.confirm("Are you sure you want to delete this goal?")) {
+      await deleteGoal(id);
+    }
+  };
+
+  const isLoading = isHabitsLoading || isGoalsLoading;
 
   return (
     <div className="min-h-screen bg-zinc-50/50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 pb-20">
@@ -84,15 +135,25 @@ export default function HomePage() {
               Dashboard
             </h1>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Build routines with daily streaks & break vices with clean streaks
+              Build routines with daily streaks, break vices, and track milestone goals
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <Button
               type="button"
-              onClick={() => handleOpenCreate("build")}
-              className="text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-xs px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all"
+              variant="outline"
+              onClick={() => handleOpenCreateGoal()}
+              className="text-xs font-semibold border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-all text-zinc-700 dark:text-zinc-200"
+            >
+              <Target className="w-4 h-4 text-indigo-500" />
+              <span>Set Goal</span>
+            </Button>
+
+            <Button
+              type="button"
+              onClick={() => handleOpenCreateHabit("build")}
+              className="text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>New Habit</span>
@@ -100,39 +161,65 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300">
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Total Habits</p>
-              <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{habits.length}</p>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab("build")}
+            className="text-left bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-amber-500/50 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0">
               <Flame className="w-5 h-5 fill-amber-500" />
             </div>
-            <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Build Habits</p>
+            <div className="min-w-0">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium truncate">Build Habits</p>
               <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{buildHabits.length}</p>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <button
+            type="button"
+            onClick={() => setActiveTab("break")}
+            className="text-left bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-500/50 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <Shield className="w-5 h-5" />
             </div>
-            <div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Break Vices</p>
+            <div className="min-w-0">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium truncate">Break Vices</p>
               <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{breakHabits.length}</p>
             </div>
-          </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("goals")}
+            className="text-left bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-500/50 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 shrink-0">
+              <Target className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium truncate">Active Goals</p>
+              <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{goals.length}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("goals")}
+            className="text-left bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-teal-500/50 rounded-2xl p-4 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium truncate">Achieved</p>
+              <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{achievedGoalsCount}</p>
+            </div>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-6">
           <button
             type="button"
             onClick={() => setActiveTab("all")}
@@ -142,7 +229,7 @@ export default function HomePage() {
                 : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
             }`}
           >
-            All ({habits.length})
+            All Habits ({habits.length})
           </button>
 
           <button
@@ -170,12 +257,56 @@ export default function HomePage() {
             <Shield className="w-3.5 h-3.5" />
             <span>Break Vices ({breakHabits.length})</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("goals")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              activeTab === "goals"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
+            }`}
+          >
+            <Target className="w-3.5 h-3.5" />
+            <span>Goals & Milestones ({goals.length})</span>
+          </button>
         </div>
 
         {isLoading ? (
           <div className="py-24 flex justify-center">
-            <Loader size="lg" label="Loading habits..." />
+            <Loader size="lg" label="Loading dashboard data..." />
           </div>
+        ) : activeTab === "goals" ? (
+          goals.length === 0 ? (
+            <div className="text-center py-16 px-4 bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-2xl">
+              <div className="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-500 mx-auto flex items-center justify-center mb-3">
+                <Target className="w-6 h-6" />
+              </div>
+              <h3 className="font-semibold text-base">No goals created yet</h3>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto mt-1 mb-5">
+                Set a milestone streak target for your habits (e.g. 21 days or 30 days clean) to stay motivated.
+              </p>
+              <Button
+                type="button"
+                onClick={() => handleOpenCreateGoal()}
+                className="text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl"
+              >
+                <Plus className="w-4 h-4 mr-1.5" />
+                <span>Set First Goal</span>
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+              {goals.map((goal) => (
+                <GoalCard
+                  key={goal.id}
+                  goal={goal}
+                  onEdit={handleOpenEditGoal}
+                  onDelete={handleDeleteGoal}
+                />
+              ))}
+            </div>
+          )
         ) : displayedHabits.length === 0 ? (
           <div className="text-center py-16 px-4 bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-2xl">
             <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 mx-auto flex items-center justify-center mb-3">
@@ -191,7 +322,7 @@ export default function HomePage() {
             </p>
             <Button
               type="button"
-              onClick={() => handleOpenCreate(activeTab === "break" ? "break" : "build")}
+              onClick={() => handleOpenCreateHabit(activeTab === "break" ? "break" : "build")}
               className="text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 px-4 py-2 rounded-xl"
             >
               <Plus className="w-4 h-4 mr-1.5" />
@@ -206,16 +337,18 @@ export default function HomePage() {
                   key={habit.id}
                   habit={habit}
                   onComplete={handleComplete}
-                  onEdit={handleOpenEdit}
-                  onDelete={handleDelete}
+                  onEdit={handleOpenEditHabit}
+                  onDelete={handleDeleteHabit}
+                  onSetGoal={(h) => handleOpenCreateGoal(h.id)}
                 />
               ) : (
                 <HabitCardBreak
                   key={habit.id}
                   habit={habit}
                   onOpenRelapse={(h) => setRelapsingHabit(h)}
-                  onEdit={handleOpenEdit}
-                  onDelete={handleDelete}
+                  onEdit={handleOpenEditHabit}
+                  onDelete={handleDeleteHabit}
+                  onSetGoal={(h) => handleOpenCreateGoal(h.id)}
                 />
               )
             )}
@@ -239,6 +372,19 @@ export default function HomePage() {
         habit={relapsingHabit}
         onClose={() => setRelapsingHabit(null)}
         onConfirm={handleConfirmRelapse}
+      />
+
+      <GoalModal
+        isOpen={isGoalModalOpen}
+        goalToEdit={editingGoal}
+        preselectedHabitId={preselectedHabitId}
+        habits={habits}
+        onClose={() => {
+          setIsGoalModalOpen(false);
+          setEditingGoal(null);
+          setPreselectedHabitId(undefined);
+        }}
+        onSubmit={handleSubmitGoal}
       />
     </div>
   );

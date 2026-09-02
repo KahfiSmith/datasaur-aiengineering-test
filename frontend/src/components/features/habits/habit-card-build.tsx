@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
-import { Check, Flame, MoreVertical, Trash2, Edit3, Calendar } from "lucide-react";
+import { Check, Flame, MoreVertical, Trash2, Edit3, Calendar, Target } from "lucide-react";
 import type { Habit } from "@/types/api";
 
 interface HabitCardBuildProps {
@@ -9,9 +9,10 @@ interface HabitCardBuildProps {
   onComplete: (id: number) => Promise<void>;
   onEdit: (habit: Habit) => void;
   onDelete: (id: number) => Promise<void>;
+  onSetGoal?: (habit: Habit) => void;
 }
 
-export function HabitCardBuild({ habit, onComplete, onEdit, onDelete }: HabitCardBuildProps) {
+export function HabitCardBuild({ habit, onComplete, onEdit, onDelete, onSetGoal }: HabitCardBuildProps) {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -59,6 +60,19 @@ export function HabitCardBuild({ habit, onComplete, onEdit, onDelete }: HabitCar
 
             {showMenu && (
               <div className="absolute right-0 mt-1 w-32 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg py-1 z-20 text-xs">
+                {onSetGoal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      onSetGoal(habit);
+                    }}
+                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:bg-zinc-100 dark:hover:bg-zinc-700/50"
+                  >
+                    <Target className="w-3.5 h-3.5" />
+                    <span>Set Goal</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
